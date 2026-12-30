@@ -1,0 +1,41 @@
+{
+  "name": "hung-countdown-studio",
+  "version": "1.0.0",
+  "description": "Offline event countdown and video playback",
+  "author": "Hung IT",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test countdown.test.cjs",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check control.js && node --check display.js",
+    "dist": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.hungit.countdownstudio",
+    "productName": "Hung Countdown Studio",
+    "asar": true,
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "countdown.cjs",
+      "control.html",
+      "control.js",
+      "display.html",
+      "display.js",
+      "style.css",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Hung-Countdown-Studio-${version}-x64.exe"
+    }
+  }
+}

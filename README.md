@@ -1,2 +1,20 @@
-# hung-countdown-studio
-hung-countdown-studio
+# Hung Countdown Studio v1.0.0
+
+Ứng dụng Windows x64 trình chiếu offline, dùng giờ thực của máy tính. Mặc định kết thúc lúc 00:00:00 ngày 01/01/2027 theo múi giờ Windows. 15 giây cuối hiển thị số lớn 15 → 1, đến đích tự phát video địa phương. Không có khoảng chờ hiển thị số 0.
+
+## Tải phần mềm
+Actions → Build Windows → chọn lần build thành công (màu xanh) → Artifacts → Hung-Countdown-Studio-Windows-x64. Giải nén ZIP, chạy EXE portable. Bản chưa ký số; Windows có thể hiển thị SmartScreen. Chỉ chạy bản tải từ repository này.
+
+## Vận hành
+1. Win + P → Extend, kết nối HDMI/LED. Cài Windows múi giờ UTC+07:00 (Bangkok, Hanoi, Jakarta), bật tự động đặt giờ và Sync now trước khi trình chiếu.
+2. Chọn video MP4 H.264 + AAC lưu trên ổ cứng, chọn ảnh nền và logo nếu cần. Chọn màn hình phụ. Kiểm tra giờ đích, âm lượng và lưu cấu hình.
+3. Mở màn hình trình chiếu, chờ thông báo Video sẵn sàng. Với một màn hình, Esc để thoát cửa sổ trình chiếu; dùng Alt+Tab nếu cần trở về điều khiển.
+4. Chạy thử 20 giây (5 giây đồng hồ + 15 giây số lớn), xem video và nghe âm thanh trên thiết bị thật. Dừng / đặt lại rồi chạy thử lại nếu cần.
+5. Bấm Bắt đầu theo giờ thực. Đồng hồ lấy chênh lệch thời điểm tuyệt đối, không cộng/trừ từng tick. Đến 00:00 tự gọi video đã nạp. Không chỉnh giờ Windows khi đang chạy.
+6. F10 hoặc Phát video ngay dùng khi cần kích hoạt dự phòng. Dừng / đặt lại hủy chương trình. Esc đóng màn hình trình chiếu.
+7. Sau video, màn hình Happy New Year xuất hiện hoặc video lặp nếu chọn. Nếu lỗi video, màn hình chúc mừng là dự phòng.
+
+Cửa sổ trình chiếu ngăn hệ thống tự ngủ trong lúc mở. Không có cập nhật tự động và không cần mạng khi chạy. Thời điểm phát phụ thuộc độ chính xác đồng hồ Windows, độ trễ giải mã và màn hình; kiểm tra thực tế trước sự kiện. Bản v1 chưa có nhạc nền riêng, playlist, video nền hay font tùy chỉnh.
+
+## Phát triển
+Node.js 24: npm install, npm test, npm start. Build Windows: npm run dist.

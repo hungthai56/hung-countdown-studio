@@ -1,0 +1,81 @@
+const {app,BrowserWindow,ipcMain,screen,dialog,powerSaveBlocker}=require('electron');
+const fs=require('node:fs');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {secondsLeft}=require('./countdown.cjs');
+app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
+let control=null,output=null,blocker=null,timer=null;
+let cfg={target:'2027-01-01T00:00:00',title:'COUNTDOWN TO',brand:'GOLDEN LOTUS GRAND',year:'2027',subtitle:'GOODBYE 2026 · CHEERS TO 2027',video:'',background:'',logo:'',volume:100,fit:'contain',loop:false,monitor:''};
+let run={phase:'idle',target:0,test:false,ready:false,message:'Chưa mở màn hình trình chiếu.'};
+const configPath=()=>path.join(app.getPath('userData'),'settings.json');
+const allowed={video:['.mp4','.webm','.m4v','.mov'],background:['.jpg','.jpeg','.png','.webp'],logo:['.png','.jpg','.jpeg','.webp']};
+function validFile(p,k){try{return typeof p==='string'&&allowed[k].includes(path.extname(p).toLowerCase())&&fs.statSync(p).isFile();}catch{return false;}}
+function url(p,k){return validFile(p,k)?pathToFileURL(p).href:'';}
+function monitors(){return screen.getAllDisplays().map(d=>({id:String(d.id),name:d.label||'Màn hình '+d.id,primary:d.id===screen.getPrimaryDisplay().id,width:d.size.width,height:d.size.height}));}
+function snapshot(){return {cfg:{...cfg},run:{...run},opened:!!output&&!output.isDestroyed(),monitors:monitors(),media:{video:url(cfg.video,'video'),background:url(cfg.background,'background'),logo:url(cfg.logo,'logo')}};}
+function send(){for(const w of [control,output])if(w&&!w.isDestroyed()&&!w.webContents.isDestroyed())w.webContents.send('state',snapshot());}
+function save(){fs.writeFileSync(configPath(),JSON.stringify(cfg,null,2));}
+function active(){return run.phase==='live'||run.phase==='video';}
+function preventSleep(){if(blocker===null)blocker=powerSaveBlocker.start('prevent-display-sleep');}
+function releaseSleep(){if(blocker!==null){if(powerSaveBlocker.isStarted(blocker))powerSaveBlocker.stop(blocker);blocker=null;}}
+function stop(message='Đã dừng. Sẵn sàng chạy lại.'){run={...run,phase:'idle',target:0,test:false,message};send();}
+function play(){if(run.phase==='video'||run.phase==='done')return;run={...run,phase:'video',message:'Đang kích hoạt video.'};send();}
+function winOptions(){return {backgroundColor:'#090f1d',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}};}
+function secure(w){w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());}
+function createControl(){control=new BrowserWindow({...winOptions(),width:1180,height:840,minWidth:820,minHeight:680,autoHideMenuBar:true,title:'Hung Countdown Studio'});secure(control);control.loadFile('control.html');control.on('closed',()=>{control=null;if(output&&!output.isDestroyed())output.close();app.quit();});}
+function openOutput(){
+ if(output&&!output.isDestroyed()){output.focus();return;}
+ const all=screen.getAllDisplays();const d=all.find(x=>String(x.id)===cfg.monitor)||all.find(x=>x.id!==screen.getPrimaryDisplay().id)||screen.getPrimaryDisplay();
+ run={phase:'idle',target:0,test:false,ready:false,message:'Đang nạp video trên màn hình trình chiếu…'};
+ const w=new BrowserWindow({...winOptions(),...d.bounds,show:false,frame:false,skipTaskbar:true,resizable:false,fullscreenable:true,alwaysOnTop:true,focusable:true,title:'Countdown Output'});
+ output=w;secure(w);preventSleep();
+ w.once('ready-to-show',()=>{if(w.isDestroyed())return;w.setBounds(d.bounds);w.setFullScreen(true);w.show();if(d.id!==screen.getPrimaryDisplay().id&&control&&!control.isDestroyed())control.focus();});
+ w.webContents.on('before-input-event',(e,input)=>{if(input.type!=='keyDown'||input.isAutoRepeat)return;if(input.key==='Escape'){e.preventDefault();w.close();}else if(input.key==='F10'&&run.ready){e.preventDefault();play();}});
+ w.webContents.on('render-process-gone',()=>{if(!w.isDestroyed())w.close();});
+ w.on('closed',()=>{if(output!==w)return;output=null;releaseSleep();run={phase:'idle',target:0,test:false,ready:false,message:'Màn hình trình chiếu đã đóng.'};send();});
+ w.loadFile('display.html').catch(()=>{if(!w.isDestroyed())w.close();});send();
+}
+function checkControl(e){if(!control||e.sender!==control.webContents)throw Error('Không được phép.');}
+function register(){
+ ipcMain.handle('get-state',e=>{if(e.sender!==control?.webContents&&e.sender!==output?.webContents)throw Error('Denied');return snapshot();});
+ ipcMain.handle('choose',async(e,k)=>{checkControl(e);if(active()||!allowed[k])return snapshot();const r=await dialog.showOpenDialog(control,{properties:['openFile'],filters:[{name:k==='video'?'Video':'Hình ảnh',extensions:allowed[k].map(x=>x.slice(1))}]});if(!r.canceled&&validFile(r.filePaths[0],k)){if(k==='video'&&cfg.video!==r.filePaths[0]){run.ready=false;run.message='Đang chờ nạp video.';}cfg[k]=r.filePaths[0];save();send();}return snapshot();});
+ ipcMain.handle('configure',(e,p)=>{checkControl(e);if(active())throw Error('Dừng chương trình trước khi thay đổi cài đặt.');
+ const target=new Date(p.target).getTime();if(!Number.isFinite(target))throw Error('Ngày giờ không hợp lệ.');
+ const oldMonitor=cfg.monitor;
+ for(const k of ['target','title','brand','year','subtitle'])if(typeof p[k]==='string')cfg[k]=p[k].slice(0,200);
+ cfg.volume=Math.max(0,Math.min(100,Number(p.volume)||0));cfg.fit=p.fit==='cover'?'cover':'contain';cfg.loop=!!p.loop;
+ if(monitors().some(d=>d.id===String(p.monitor)))cfg.monitor=String(p.monitor);
+ if(oldMonitor!==cfg.monitor&&output&&!output.isDestroyed())output.close();
+ save();send();return snapshot();});
+ ipcMain.handle('clear-media',(e,k)=>{checkControl(e);if(active()||!allowed[k])return snapshot();cfg[k]='';if(k==='video'){run.ready=false;run.message='Chưa chọn video.';}save();send();return snapshot();});
+ ipcMain.handle('command',(e,cmd)=>{checkControl(e);switch(cmd){
+ case 'open':openOutput();break;
+ case 'close':if(output&&!output.isDestroyed())output.close();break;
+ case 'stop':stop();break;
+ case 'play':if(!output||!run.ready)throw Error('Hãy mở màn hình và chờ video sẵn sàng.');if(run.phase==='done')throw Error('Dừng trước khi phát lại.');play();break;
+ case 'start':case 'test':{
+ if(active())throw Error('Chương trình đang chạy.');
+ if(!output||!run.ready||!validFile(cfg.video,'video'))throw Error('Hãy chọn video, mở màn hình và chờ báo Video sẵn sàng.');
+ const target=cmd==='test'?Date.now()+20000:new Date(cfg.target).getTime();
+ if(!Number.isFinite(target)||target<=Date.now())throw Error('Thời điểm kết thúc phải ở tương lai.');
+ run={...run,phase:'live',target,test:cmd==='test',message:cmd==='test'?'Đang chạy thử 20 giây.':'ĐANG PHÁT TRỰC TIẾP'};send();break;}
+ default:throw Error('Lệnh không hợp lệ.');
+ }return snapshot();});
+ ipcMain.on('media-status',(e,status)=>{if(e.sender!==output?.webContents||!status||status.url!==url(cfg.video,'video'))return;
+ if(status.type==='ready'){run.ready=true;if(run.phase==='idle')run.message='Video sẵn sàng. Có thể bắt đầu.';}
+ if(status.type==='loading'){run.ready=false;if(run.phase==='idle')run.message='Đang nạp video…';}
+ if(status.type==='playing'&&run.phase==='video')run.message='Đang phát video.';
+ if(status.type==='ended'&&run.phase==='video'){run.phase='done';run.message='Video đã kết thúc.';}
+ if(status.type==='error'){run.ready=false;run.message='Không thể phát video. Hãy thử MP4 H.264 + AAC.';if(run.phase==='video')run.phase='done';}
+ send();});
+}
+if(!app.requestSingleInstanceLock())app.quit();else{
+ app.on('second-instance',()=>{if(control){if(control.isMinimized())control.restore();control.focus();}});
+ app.whenReady().then(()=>{try{cfg={...cfg,...JSON.parse(fs.readFileSync(configPath(),'utf8'))};}catch{}
+ if(!monitors().some(d=>d.id===cfg.monitor))cfg.monitor=(monitors().find(d=>!d.primary)||monitors()[0]).id;
+ register();createControl();timer=setInterval(()=>{if(run.phase==='live'&&secondsLeft(run.target)===0)play();},25);
+ screen.on('display-added',send);screen.on('display-removed',()=>{if(output&&!output.isDestroyed())output.close();send();});
+ });
+ app.on('before-quit',()=>{clearInterval(timer);releaseSleep();});
+ app.on('window-all-closed',()=>app.quit());
+}
