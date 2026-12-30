@@ -8,7 +8,7 @@ let control=null,output=null,blocker=null,timer=null,previewReady=false;
 function hasOutput(){return !!output&&!output.isDestroyed();}
 function mediaReady(){return hasOutput()?run.ready:previewReady;}
 function idleMessage(){if(!cfg.video)return 'Có thể chạy thử không cần video.';return mediaReady()?'Video sẵn sàng. Có thể chạy thử.':'Đang nạp video…';}
-let cfg={target:'2027-01-01T00:00:00',title:'COUNTDOWN TO',brand:'GOLDEN LOTUS GRAND',year:'2027',subtitle:'GOODBYE 2026 · CHEERS TO 2027',video:'',background:'',logo:'',volume:100,fit:'contain',loop:false,monitor:''};
+let cfg={target:'2027-01-01T00:00:00',title:'COUNTDOWN TO',brand:'GOLDEN LOTUS GRAND',year:'2027',subtitle:'GOODBYE 2026 · CHEERS TO 2027',video:'',background:'',logo:'',volume:100,beepEnabled:true,beepVolume:75,fit:'contain',loop:false,monitor:''};
 let run={phase:'idle',target:0,test:false,ready:false,message:'Có thể chạy thử ngay trong khung xem trước.'};
 const configPath=()=>path.join(app.getPath('userData'),'settings.json');
 const allowed={video:['.mp4','.webm','.m4v','.mov'],background:['.jpg','.jpeg','.png','.webp'],logo:['.png','.jpg','.jpeg','.webp']};
@@ -47,7 +47,7 @@ function register(){
  const target=new Date(p.target).getTime();if(!Number.isFinite(target))throw Error('Ngày giờ không hợp lệ.');
  const oldMonitor=cfg.monitor;
  for(const k of ['target','title','brand','year','subtitle'])if(typeof p[k]==='string')cfg[k]=p[k].slice(0,200);
- cfg.volume=Math.max(0,Math.min(100,Number(p.volume)||0));cfg.fit=p.fit==='cover'?'cover':'contain';cfg.loop=!!p.loop;
+ cfg.volume=Math.max(0,Math.min(100,Number(p.volume)||0));cfg.fit=p.fit==='cover'?'cover':'contain';cfg.loop=!!p.loop;cfg.beepEnabled=p.beepEnabled!==false;cfg.beepVolume=Number.isFinite(Number(p.beepVolume))?Math.max(0,Math.min(100,Number(p.beepVolume))):75;
  if(monitors().some(d=>d.id===String(p.monitor)))cfg.monitor=String(p.monitor);
  if(oldMonitor!==cfg.monitor&&output&&!output.isDestroyed())output.close();
  save();send();return snapshot();});

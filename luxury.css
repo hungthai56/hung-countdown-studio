@@ -1,0 +1,54 @@
+/* One scalable stage for the operator and LED output. */
+.luxury-host{position:relative;overflow:hidden;isolation:isolate;background:#090d15!important;container-type:size}
+.preview.luxury-host{display:block;padding:0;aspect-ratio:16/9;width:100%;height:auto;container-type:inline-size}
+.luxury-stage{position:absolute;inset:0;overflow:hidden;container-type:size;background:#080c15;color:#f9f0df;font-family:"Segoe UI",Arial,sans-serif;--u:min(1cqw,1.77778cqh);--champagne:#d9b77b;--light:#fff1d6;text-align:center}
+.lux-bg,.lux-vignette,.lux-grain,.lux-frame,.lux-orbit{position:absolute;pointer-events:none}
+.lux-bg{inset:0;background:radial-gradient(ellipse at 50% 45%,#263344 0%,#141d2a 30%,#080d17 72%),#080c15;background-size:cover;background-position:center}
+.lux-vignette{inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 18%,#02050a88 85%),linear-gradient(90deg,#080c1533,transparent 35%,transparent 65%,#080c1533)}
+.custom-bg .lux-vignette{background:radial-gradient(ellipse at 50% 48%,#04070b45,#04070ba6),linear-gradient(#04070b60,#04070b30)}
+.lux-grain{inset:0;opacity:.5;background-image:radial-gradient(circle at 18% 22%,#f9df9a 0 1px,transparent 1.6px),radial-gradient(circle at 72% 66%,#d7b57a 0 .8px,transparent 1.5px),radial-gradient(circle at 80% 19%,#fff1cc 0 .7px,transparent 1.4px);background-size:19% 33%,29% 27%,37% 43%;mask-image:linear-gradient(90deg,#000,transparent 32%,transparent 68%,#000)}
+.lux-frame{inset:3.8%;border:1px solid #e9c47a2b;clip-path:polygon(0 0,18% 0,18% 1%,1% 1%,1% 30%,0 30%,0 70%,1% 70%,1% 99%,18% 99%,18% 100%,82% 100%,82% 99%,99% 99%,99% 70%,100% 70%,100% 30%,99% 30%,99% 1%,82% 1%,82% 0)}
+.lux-orbit{width:calc(var(--u)*88);height:calc(var(--u)*88);border:1px solid #d6ac6530;border-radius:50%;filter:drop-shadow(0 0 12px #d5af7233)}
+.orbit-a{top:-94%;left:-48%;box-shadow:0 0 0 calc(var(--u)*2) #d2a86b09,0 0 0 calc(var(--u)*5) #d2a86b0d,0 0 0 calc(var(--u)*9) #d2a86b09}
+.orbit-b{bottom:-105%;right:-48%;box-shadow:0 0 0 calc(var(--u)*3) #d2a86b0a,0 0 0 calc(var(--u)*7) #d2a86b14}
+.lux-brand{position:absolute;top:7.2%;left:7%;right:7%;height:8%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.1);color:#d9c6a2;font-size:calc(var(--u)*1.18);font-weight:500;letter-spacing:.30em;z-index:2}
+.lux-brand span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lux-logo{max-width:calc(var(--u)*8);max-height:100%;object-fit:contain}
+.lux-normal,.lux-final,.lux-happy{position:absolute;inset:15% 7% 12%;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:1;gap:calc(var(--u)*1.15)}
+.lux-kicker{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);color:#e7c88e;font-size:calc(var(--u)*1.35);font-weight:500;letter-spacing:.32em;line-height:1.25;text-transform:uppercase;max-width:100%}
+.lux-kicker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lux-kicker i,.lux-footer i{display:block;width:calc(var(--u)*4.2);height:1px;flex:none;background:linear-gradient(90deg,transparent,#d8b77d)}
+.lux-kicker i:last-child,.lux-footer i:last-child{transform:rotate(180deg)}
+.lux-year{font-family:"Bodoni MT","Didot","Times New Roman",serif;font-size:calc(var(--u)*15.4);font-weight:400;line-height:.94;letter-spacing:.065em;color:#e7c58b;background:linear-gradient(175deg,#fff4d8 5%,#e8ca91 46%,#b98b4e 93%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 calc(var(--u)*1.5) #d5a45b22)}
+.lux-clock{display:flex;align-items:flex-start;justify-content:center;gap:calc(var(--u)*1.25);margin-top:calc(var(--u)*1.3)}
+.lux-unit{display:flex;flex-direction:column;align-items:center;min-width:calc(var(--u)*15.4);padding:calc(var(--u)*.5) calc(var(--u)*.5) 0}
+.lux-digit{font-size:calc(var(--u)*10.2);font-weight:300;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:#fff8e9;text-shadow:0 0 calc(var(--u)*2) #efd5a325}
+.lux-unit-label{margin-top:calc(var(--u)*.95);font-size:calc(var(--u)*1.02);letter-spacing:.28em;color:#bca883}
+.lux-colon{font-size:calc(var(--u)*7.4);font-weight:200;line-height:1.28;color:#c7a76e;opacity:.8}
+.lux-footer{position:absolute;bottom:6.2%;left:9%;right:9%;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1);font-size:calc(var(--u)*.93);letter-spacing:.23em;color:#c4b393;z-index:2}.lux-footer span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lux-final{gap:calc(var(--u)*.5);inset:14% 7% 11%}
+.lux-final .lux-kicker{font-size:calc(var(--u)*1.18)}
+.lux-dial{width:calc(var(--u)*35);height:calc(var(--u)*35);position:relative;display:grid;place-items:center;flex:none}
+.lux-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none}
+.lux-dial-outer{stroke:#debd7b55;stroke-width:.8}
+.lux-dial-ticks{stroke:#d4b77b66;stroke-width:2;stroke-dasharray:1.5 16.51}
+.lux-dial-track{stroke:#d6b27226;stroke-width:1.5}
+.lux-dial-progress{stroke:#f2d59d;stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;filter:drop-shadow(0 0 5px #e0bc7b99)}
+.lux-hero{position:relative;font-size:calc(var(--u)*27);line-height:1;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.065em;padding-right:.065em;color:#fff6e1;text-shadow:0 0 calc(var(--u)*2.6) #e3b76650}
+.lux-hero.lux-enter{animation:lux-reveal .42s cubic-bezier(.16,1,.3,1) both}
+@keyframes lux-reveal{from{transform:translateY(calc(var(--u)*.65)) scale(.94);opacity:.45;filter:blur(calc(var(--u)*.12))}to{transform:translateY(0) scale(1);opacity:1;filter:blur(0)}}
+.lux-final-caption{font-size:calc(var(--u)*.9);letter-spacing:.28em;color:#baa887}
+.final-three .lux-hero{color:#fff1c9;text-shadow:0 0 calc(var(--u)*4) #f5bd6855}
+.final-three .lux-dial-progress{stroke:#ffe6ad;stroke-width:4}
+.lux-happy .lux-greeting{font:italic 400 calc(var(--u)*4.4)/1.15 "Bodoni MT","Times New Roman",serif;color:#f9e9c9}
+.lux-happy .lux-year{font-size:calc(var(--u)*21)}
+.luxury-stage[data-scene="happy"] .lux-grain{opacity:.85}
+.preview.luxury-host video{z-index:5}
+.output .luxury-host{position:absolute;inset:0}
+@media(prefers-reduced-motion:reduce){.lux-hero.lux-enter{animation:none}}
+/* Operator UI: understated warm charcoal, hairline borders, no ornamental gold blocks. */
+.control{background:radial-gradient(ellipse at 12% 0%,#1b202b,#10141d 55%);color:#eaeaf0}
+.control header{margin-bottom:19px}.control h1{font-weight:550;letter-spacing:-.035em}.control .mark{width:44px;height:44px;border:1px solid #d2b57c75;background:#211f20;color:#e9cc94;border-radius:11px;font:400 29px Georgia,serif}
+.control .panel{background:#191e28;border:1px solid #ffffff12;box-shadow:0 8px 24px #0002;border-radius:12px;padding:19px}
+.control .panelhead h2{font-size:14px;letter-spacing:.01em;color:#f0eee9;font-weight:600}.control .pill{background:#262b36;color:#b8bfcb}.control .pill.live{background:#234237;color:#bde6d0}
+.control button{background:#252b37;border-color:#ffffff16;color:#e2e4e9;border-radius:7px;font-weight:550}.control button.primary{background:linear-gradient(125deg,#e9d2a4,#c7a366);border-color:#dbc08b;color:#211a10}.control button.danger{background:#30242b;border-color:#61414b;color:#efb9bb}.control button:disabled{opacity:.32}
+.control .settings input:not([type=checkbox]):not([type=range]),.control .settings select{background:#111620;border-color:#ffffff19}.control .settings label{color:#c7c9d0}.control .media-row{border-color:#ffffff0d}.control .settings input[type=range]{accent-color:#d7b77e}.control .sys strong{font-weight:450;letter-spacing:.03em}.control .hint,.control small{color:#959eae}.control .preview{border:1px solid #d6b77b25;border-radius:8px}
+.control .audio-settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;border-top:1px solid #ffffff0e;padding-top:10px}

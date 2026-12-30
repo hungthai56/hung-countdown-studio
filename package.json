@@ -1,14 +1,14 @@
 {
   "name": "hung-countdown-studio",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Offline event countdown and video playback",
   "author": "Hung IT",
   "main": "main.cjs",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test countdown.test.cjs",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check control.js && node --check display.js",
+    "test": "node --test countdown.test.cjs luxury.test.cjs",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check control.js && node --check display.js && node --check luxury.js",
     "dist": "electron-builder --win portable --x64 --publish never"
   },
   "devDependencies": {
@@ -28,7 +28,9 @@
       "display.html",
       "display.js",
       "style.css",
-      "package.json"
+      "package.json",
+      "luxury.js",
+      "luxury.css"
     ],
     "win": {
       "target": "portable",
