@@ -4,7 +4,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {secondsLeft}=require('./countdown.cjs');
 app.commandLine.appendSwitch('autoplay-policy','no-user-gesture-required');
-let control=null,output=null,blocker=null,timer=null,previewReady=false;
+let control=null,output=null,blocker=null,timer=null,previewReady=false,monitorTimer=null,capturing=false;
 function hasOutput(){return !!output&&!output.isDestroyed();}
 function mediaReady(){return hasOutput()?run.ready:previewReady;}
 function idleMessage(){if(!cfg.video)return 'Có thể chạy thử không cần video.';return mediaReady()?'Video sẵn sàng. Có thể chạy thử.':'Đang nạp video…';}
@@ -17,6 +17,10 @@ function url(p,k){return validFile(p,k)?pathToFileURL(p).href:'';}
 function monitors(){return screen.getAllDisplays().map(d=>({id:String(d.id),name:d.label||'Màn hình '+d.id,primary:d.id===screen.getPrimaryDisplay().id,width:d.size.width,height:d.size.height}));}
 function snapshot(){return {cfg:{...cfg},run:{...run},opened:hasOutput(),previewReady,mediaReady:mediaReady(),monitors:monitors(),media:{video:url(cfg.video,'video'),background:url(cfg.background,'background'),logo:url(cfg.logo,'logo')}};}
 function send(){for(const w of [control,output])if(w&&!w.isDestroyed()&&!w.webContents.isDestroyed())w.webContents.send('state',snapshot());}
+async function captureProgram(){
+ const w=output,c=control;if(capturing||!w||w.isDestroyed()||!c||c.isDestroyed()||!w.isVisible()||c.isMinimized())return;
+ capturing=true;try{const img=await w.webContents.capturePage();if(output!==w||control!==c||w.isDestroyed()||c.isDestroyed()||img.isEmpty())return;const frame=img.resize({width:Math.min(640,img.getSize().width),quality:'good'}).toJPEG(72);c.webContents.send('program-frame','data:image/jpeg;base64,'+frame.toString('base64'));}catch{}finally{capturing=false;}
+}
 function save(){fs.writeFileSync(configPath(),JSON.stringify(cfg,null,2));}
 function active(){return run.phase==='live'||run.phase==='video';}
 function preventSleep(){if(blocker===null)blocker=powerSaveBlocker.start('prevent-display-sleep');}
@@ -25,7 +29,7 @@ function stop(message='Đã dừng. Sẵn sàng chạy lại.'){run={...run,phas
 function play(){if(run.phase==='video')return;if(!validFile(cfg.video,'video')||!mediaReady()){run={...run,phase:'done',message:cfg.video?'Video chưa sẵn sàng. Hiển thị lời chúc dự phòng.':'Đã kết thúc đếm ngược.'};send();return;}run={...run,phase:'video',message:'Đang kích hoạt video.'};send();}
 function winOptions(){return {backgroundColor:'#090f1d',webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,backgroundThrottling:false}};}
 function secure(w){w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault());}
-function createControl(){control=new BrowserWindow({...winOptions(),width:1180,height:840,minWidth:820,minHeight:680,autoHideMenuBar:true,title:'Hung Countdown Studio'});secure(control);control.loadFile('control.html');control.on('closed',()=>{control=null;if(output&&!output.isDestroyed())output.close();app.quit();});}
+function createControl(){control=new BrowserWindow({...winOptions(),width:1400,height:900,minWidth:900,minHeight:680,autoHideMenuBar:true,title:'Hung Countdown Studio'});secure(control);control.loadFile('control.html');control.on('closed',()=>{control=null;if(output&&!output.isDestroyed())output.close();app.quit();});}
 function openOutput(){
  if(active())throw Error('Dừng phiên chạy thử trước khi mở màn hình.');
  if(output&&!output.isDestroyed()){output.focus();return;}
@@ -56,9 +60,10 @@ function register(){
  case 'open':openOutput();break;
  case 'close':if(output&&!output.isDestroyed())output.close();break;
  case 'stop':stop();break;
- case 'play':if(!mediaReady()||!validFile(cfg.video,'video'))throw Error('Hãy chọn video và chờ báo sẵn sàng.');play();break;
+ case 'play':if(!hasOutput())throw Error('Mở màn hình Program trước.');if(!mediaReady()||!validFile(cfg.video,'video'))throw Error('Hãy chọn video và chờ báo sẵn sàng.');play();break;
  case 'start':case 'test':{
  if(active())throw Error('Chương trình đang chạy.');
+ if(!hasOutput())throw Error('Mở màn hình Program trước.');
  if(cmd==='start'&&(!hasOutput()||!run.ready||!validFile(cfg.video,'video')))throw Error('Để phát chính thức, hãy mở màn hình và chờ Video sẵn sàng.');
  const target=cmd==='test'?Date.now()+20000:new Date(cfg.target).getTime();
  if(!Number.isFinite(target)||target<=Date.now())throw Error('Thời điểm kết thúc phải ở tương lai.');
@@ -86,9 +91,9 @@ if(!app.requestSingleInstanceLock())app.quit();else{
  app.on('second-instance',()=>{if(control){if(control.isMinimized())control.restore();control.focus();}});
  app.whenReady().then(()=>{try{cfg={...cfg,...JSON.parse(fs.readFileSync(configPath(),'utf8'))};}catch{}
  if(!monitors().some(d=>d.id===cfg.monitor))cfg.monitor=(monitors().find(d=>!d.primary)||monitors()[0]).id;
- register();createControl();timer=setInterval(()=>{if(run.phase==='live'&&secondsLeft(run.target)===0)play();},25);
+ register();createControl();monitorTimer=setInterval(captureProgram,250);timer=setInterval(()=>{if(run.phase==='live'&&secondsLeft(run.target)===0)play();},25);
  screen.on('display-added',send);screen.on('display-removed',()=>{if(output&&!output.isDestroyed())output.close();send();});
  });
- app.on('before-quit',()=>{clearInterval(timer);releaseSleep();});
+ app.on('before-quit',()=>{clearInterval(timer);clearInterval(monitorTimer);releaseSleep();});
  app.on('window-all-closed',()=>app.quit());
 }
