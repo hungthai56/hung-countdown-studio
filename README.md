@@ -1,9 +1,12 @@
-# Hung Countdown Studio v1.0.0
+# Hung Countdown Studio v1.0.1
 
 Ứng dụng Windows x64 trình chiếu offline, dùng giờ thực của máy tính. Mặc định kết thúc lúc 00:00:00 ngày 01/01/2027 theo múi giờ Windows. 15 giây cuối hiển thị số lớn 15 → 1, đến đích tự phát video địa phương. Không có khoảng chờ hiển thị số 0.
 
 ## Tải phần mềm
 Actions → Build Windows → chọn lần build thành công (màu xanh) → Artifacts → Hung-Countdown-Studio-Windows-x64. Giải nén ZIP, chạy EXE portable. Bản chưa ký số; Windows có thể hiển thị SmartScreen. Chỉ chạy bản tải từ repository này.
+
+## Chạy thử trên laptop
+Chọn video nếu muốn, bấm Chạy thử 20 giây ngay trong khung xem trước mà không cần mở màn hình ngoài. Không có video thì kết thúc bằng Happy New Year. Nếu đã chọn video, chờ Video sẵn sàng để kiểm tra cả hình ảnh và âm thanh. Phát video ngay cũng hoạt động tại khung xem trước. Khi mở màn hình ngoài, khung xem trước được tắt tiếng để tránh phát âm thanh hai lần. Bắt đầu theo giờ thực vẫn cần màn hình trình chiếu và video đã sẵn sàng.
 
 ## Vận hành
 1. Win + P → Extend, kết nối HDMI/LED. Cài Windows múi giờ UTC+07:00 (Bangkok, Hanoi, Jakarta), bật tự động đặt giờ và Sync now trước khi trình chiếu.
