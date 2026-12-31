@@ -1,6 +1,6 @@
 {
   "name": "hung-countdown-studio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Offline event countdown and video playback",
   "author": "Hung IT",
   "main": "main.cjs",
